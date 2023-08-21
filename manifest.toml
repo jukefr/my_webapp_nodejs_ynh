@@ -1,7 +1,7 @@
 packaging_format = 2
 
-id = "my_webapp"
-name = "My Webapp"
+id = "my_webapp_node"
+name = "My Webapp Node"
 description.en = "Custom Web app with SFTP access to serve static (HTML, CSS, JS) and PHP files"
 description.fr = "Application Web personnalisée avec accès SFTP pour servir des fichiers statiques (HTML, CSS, JS) et PHP"
 
@@ -45,18 +45,18 @@ ram.runtime = "50M"
     type = "group"
     default = "visitors"
 
-    [install.phpversion]
-    ask.en = "Choose a PHP version you want to use for your app"
-    ask.fr = "Choisissez une version PHP que vous souhaitez utiliser pour votre application"
-    type = "string"
-    choices = ["none", "7.4", "8.0", "8.1", "8.2"]
-    default = "8.0"
+    # [install.phpversion]
+    # ask.en = "Choose a PHP version you want to use for your app"
+    # ask.fr = "Choisissez une version PHP que vous souhaitez utiliser pour votre application"
+    # type = "string"
+    # choices = ["none", "7.4", "8.0", "8.1", "8.2"]
+    # default = "8.0"
 
-    [install.with_mysql]
-    ask.en = "Do you need a MySQL database?"
-    ask.fr = "Avez-vous besoin d'une base de données MySQL ?"
-    type = "boolean"
-    default = false
+    # [install.with_mysql]
+    # ask.en = "Do you need a MySQL database?"
+    # ask.fr = "Avez-vous besoin d'une base de données MySQL ?"
+    # type = "boolean"
+    # default = false
 
 [resources]
     [resources.system_user]
