@@ -7,7 +7,7 @@ Type=simple
 User=__APP__
 WorkingDirectory=__FINALPATH__
 
-ExecStart="__YNH_NPM__ %i"
+ExecStart=__YNH_NPM__ %i
 ExecReload=/bin/kill -SIGUSR1 $MAINPID
 TimeoutSec=15
 Restart=always
