@@ -27,7 +27,7 @@ ynh_remove_systemd_config --service="$app"
 ynh_script_progression --message="Removing app main directory..." --weight=10
 
 # Remove the app directory securely
-ynh_secure_remove --file="$final_path"
+# ynh_secure_remove --file="$final_path" #TODO maybe renable?
 
 #=================================================
 # REMOVE DEPENDENCIES
