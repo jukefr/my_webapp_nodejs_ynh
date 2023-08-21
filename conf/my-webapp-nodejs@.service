@@ -1,5 +1,5 @@
 [Unit]
-Description=__APP__ %I
+Description=__APP__
 After=network.target
 
 [Service]
@@ -7,7 +7,8 @@ Type=simple
 User=__APP__
 WorkingDirectory=__FINALPATH__
 
-ExecStart=__YNH_NPM__ %i
+ExecStartPre=__YNH_NPM__ ci 
+ExecStart=__YNH_NPM__ start
 ExecReload=/bin/kill -SIGUSR1 $MAINPID
 TimeoutSec=15
 Restart=always
