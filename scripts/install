@@ -129,7 +129,7 @@ ynh_exec_warn_less ynh_install_nodejs --nodejs_version=$NODEJS_VERSION
 #=================================================
 # CREATE SYSTEM SERVICE
 #=================================================
-ynh_add_systemd_config --service="$app" --template="my-webapp-nodejs.service"
+ynh_add_systemd_config --service="$app" --template="my-webapp-nodejs@.service"
 
 #=================================================
 # GENERIC FINALIZATION
