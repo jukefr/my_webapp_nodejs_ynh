@@ -17,7 +17,7 @@ password=$YNH_APP_ARG_PASSWORD
 app_nb=$YNH_APP_INSTANCE_NUMBER
 ssh_port=$(grep "^Port" /etc/ssh/sshd_config | awk '{print $2}')
 
-final_path=/var/www/$app
+final_path=/var/www/$app/www
 
 #=================================================
 # CHECK IF THE APP CAN BE INSTALLED WITH THESE ARGS
