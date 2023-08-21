@@ -4,11 +4,15 @@
 # COMMON VARIABLES
 #=================================================
 
+pkg_dependencies="build-essential libssl-dev apt-transport-https"
+
+NODEJS_VERSION="18" # LTS always
+
 #=================================================
 # EXPERIMENTAL HELPERS
 #=================================================
 
-ynh_maintenance_mode_ON () {
+ynh_maintenance_mode_ON() {
 	# Load value of $path and $domain from the config if their not set
 	if [ -z $path ]; then
 		path=$(ynh_app_setting_get $app path)
@@ -18,7 +22,7 @@ ynh_maintenance_mode_ON () {
 	fi
 
 	mkdir -p /var/www/html/
-	
+
 	# Create an html to serve as maintenance notice
 	echo "<!DOCTYPE html>
 <html>
@@ -38,7 +42,7 @@ ynh_maintenance_mode_ON () {
 <p>Please wait until the maintenance operation is done. This page will be reloaded as soon as your app will be back.</p>
 
 </body>
-</html>" > "/var/www/html/maintenance.$app.html"
+</html>" >"/var/www/html/maintenance.$app.html"
 
 	# Create a new nginx config file to redirect all access to the app to the maintenance notice instead.
 	echo "# All request to the app will be redirected to ${path}_maintenance and fall on the maintenance notice
@@ -51,7 +55,7 @@ try_files maintenance.$app.html =503;
 
 # Include SSOWAT user panel.
 include conf.d/yunohost_panel.conf.inc;
-}" > "/etc/nginx/conf.d/$domain.d/maintenance.$app.conf"
+}" >"/etc/nginx/conf.d/$domain.d/maintenance.$app.conf"
 
 	# The current config file will redirect all requests to the root of the app.
 	# To keep the full path, we can use the following rewrite rule:
@@ -64,7 +68,7 @@ include conf.d/yunohost_panel.conf.inc;
 	systemctl reload nginx
 }
 
-ynh_maintenance_mode_OFF () {
+ynh_maintenance_mode_OFF() {
 	# Load value of $path and $domain from the config if their not set
 	if [ -z $path ]; then
 		path=$(ynh_app_setting_get $app path)
@@ -74,7 +78,7 @@ ynh_maintenance_mode_OFF () {
 	fi
 
 	# Rewrite the nginx config file to redirect from ${path}_maintenance to the real url of the app.
-	echo "rewrite ^${path}_maintenance/(.*)$ ${path}/\$1 redirect;" > "/etc/nginx/conf.d/$domain.d/maintenance.$app.conf"
+	echo "rewrite ^${path}_maintenance/(.*)$ ${path}/\$1 redirect;" >"/etc/nginx/conf.d/$domain.d/maintenance.$app.conf"
 	systemctl reload nginx
 
 	# Sleep 4 seconds to let the browser reload the pages and redirect the user to the app.
@@ -87,17 +91,16 @@ ynh_maintenance_mode_OFF () {
 	systemctl reload nginx
 }
 
-
 ynh_system_user_add_group() {
-    # Declare an array to define the options of this helper.
-    local legacy_args=uhs
-    local -A args_array=([u]=username= [g]=groups=)
-    local username
-    local groups
+	# Declare an array to define the options of this helper.
+	local legacy_args=uhs
+	local -A args_array=([u]=username= [g]=groups=)
+	local username
+	local groups
 
-    # Manage arguments with getopts
-    ynh_handle_getopts_args "$@"
-    groups="${groups:-}"
+	# Manage arguments with getopts
+	ynh_handle_getopts_args "$@"
+	groups="${groups:-}"
 
 	local group
 	for group in $groups; do
@@ -105,17 +108,16 @@ ynh_system_user_add_group() {
 	done
 }
 
-
 ynh_system_user_del_group() {
-    # Declare an array to define the options of this helper.
-    local legacy_args=uhs
-    local -A args_array=([u]=username= [g]=groups=)
-    local username
-    local groups
+	# Declare an array to define the options of this helper.
+	local legacy_args=uhs
+	local -A args_array=([u]=username= [g]=groups=)
+	local username
+	local groups
 
-    # Manage arguments with getopts
-    ynh_handle_getopts_args "$@"
-    groups="${groups:-}"
+	# Manage arguments with getopts
+	ynh_handle_getopts_args "$@"
+	groups="${groups:-}"
 
 	local group
 	for group in $groups; do

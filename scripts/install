@@ -35,18 +35,34 @@ ynh_app_setting_set --app=$app --key=password --value=$password
 # CREATE A MYSQL DATABASE
 #=================================================
 
-if [ $with_mysql -eq 1 ]
-then
-    ynh_script_progression --message="Creating a MySQL database..." --weight=2
+# if [ $with_mysql -eq 1 ]
+# then
+#     ynh_script_progression --message="Creating a MySQL database..." --weight=2
 
-    db_name=$(ynh_sanitize_dbid --db_name=$app)
-    db_user=$db_name
-    db_pwd=$(ynh_string_random --length=30)
-    ynh_app_setting_set --app=$app --key=db_name --value=$db_name
-    ynh_app_setting_set --app=$app --key=db_user --value=$db_user
-    ynh_app_setting_set --app=$app --key=db_pwd --value=$db_pwd
-    ynh_mysql_setup_db --db_user=$db_user --db_name=$db_name
-fi
+#     db_name=$(ynh_sanitize_dbid --db_name=$app)
+#     db_user=$db_name
+#     db_pwd=$(ynh_string_random --length=30)
+#     ynh_app_setting_set --app=$app --key=db_name --value=$db_name
+#     ynh_app_setting_set --app=$app --key=db_user --value=$db_user
+#     ynh_app_setting_set --app=$app --key=db_pwd --value=$db_pwd
+#     ynh_mysql_setup_db --db_user=$db_user --db_name=$db_name
+# fi
+
+#=================================================
+# FIND AND OPEN A PORT
+#=================================================
+ynh_script_progression --message="Finding an available port..." --weight=1
+
+# Find an available port
+port=$(ynh_find_port --port=3333)
+ynh_app_setting_set --app=$app --key=port --value=$port
+
+#=================================================
+# NODE.JS CONFIGURATION
+#=================================================
+ynh_script_progression --message="Installing dependencies..." --weight=10
+ynh_exec_warn_less ynh_install_app_dependencies $pkg_dependencies
+ynh_exec_warn_less ynh_install_nodejs --nodejs_version=$NODEJS_VERSION
 
 #=================================================
 # NGINX CONFIGURATION
@@ -57,11 +73,11 @@ nginx_extra_conf_dir="/etc/nginx/conf.d/$domain.d/$app.d"
 mkdir -p "$nginx_extra_conf_dir"
 
 # Prepare nginx extra conf
-if [ $phpversion != "none" ]
-then
-    ynh_add_config --template="nginx-php.conf" --destination="$nginx_extra_conf_dir/php.conf"
-    YNH_PHP_VERSION="$phpversion"
-fi
+# if [ $phpversion != "none" ]
+# then
+#     ynh_add_config --template="nginx-php.conf" --destination="$nginx_extra_conf_dir/php.conf"
+#     YNH_PHP_VERSION="$phpversion"
+# fi
 
 # Create a dedicated NGINX config
 ynh_add_nginx_config
@@ -72,19 +88,17 @@ ynh_add_config --template="example-custom-nginx-config.conf" --destination="$ngi
 #=================================================
 ynh_script_progression --message="Configuring system user..."
 
-if [ $with_sftp -eq 1 ]
-then
-    groups="sftp.app"
+if [ $with_sftp -eq 1 ]; then
+	groups="sftp.app"
 else
-    groups=""
+	groups=""
 fi
 
-    ynh_system_user_create --username=$app --home_dir="$install_dir" --groups="$groups"
+ynh_system_user_create --username=$app --home_dir="$install_dir" --groups="$groups"
 
-if [ $with_sftp -eq 1 ]
-then
-    # Add the password to this user
-    chpasswd <<< "${app}:${password}"
+if [ $with_sftp -eq 1 ]; then
+	# Add the password to this user
+	chpasswd <<<"${app}:${password}"
 fi
 
 #=================================================
@@ -95,11 +109,10 @@ fi
 
 mkdir -p "$install_dir/www"
 
-if [ $with_sftp -eq 1 ]
-then
-    ynh_add_config --template="../sources/www/index.html" --destination="$install_dir/www/index.html"
+if [ $with_sftp -eq 1 ]; then
+	ynh_add_config --template="../sources/www/index.html" --destination="$install_dir/www/index.html"
 else
-    ynh_add_config --template="../sources/www/index_no_sftp.html" --destination="$install_dir/www/index.html"
+	ynh_add_config --template="../sources/www/index_no_sftp.html" --destination="$install_dir/www/index.html"
 fi
 
 chown -R $app:www-data "$install_dir"
@@ -114,21 +127,53 @@ chmod 750 "$install_dir"
 # PHP-FPM CONFIGURATION
 #=================================================
 
-fpm_footprint="low"
-fpm_free_footprint=0
-fpm_usage="low"
+# fpm_footprint="low"
+# fpm_free_footprint=0
+# fpm_usage="low"
 
-ynh_app_setting_set --app=$app --key=fpm_footprint --value=$fpm_footprint
-ynh_app_setting_set --app=$app --key=fpm_free_footprint --value=$fpm_free_footprint
-ynh_app_setting_set --app=$app --key=fpm_usage --value=$fpm_usage
+# ynh_app_setting_set --app=$app --key=fpm_footprint --value=$fpm_footprint
+# ynh_app_setting_set --app=$app --key=fpm_free_footprint --value=$fpm_free_footprint
+# ynh_app_setting_set --app=$app --key=fpm_usage --value=$fpm_usage
 
-if [ $phpversion != "none" ]
-then
-    ynh_script_progression --message="Configuring PHP-FPM..." --weight=2
+# if [ $phpversion != "none" ]
+# then
+#     ynh_script_progression --message="Configuring PHP-FPM..." --weight=2
 
-    # Create a dedicatedPHP-FPM config
-    ynh_add_fpm_config --usage=$fpm_usage --footprint=$fpm_footprint --phpversion=$phpversion
-fi
+#     # Create a dedicatedPHP-FPM config
+#     ynh_add_fpm_config --usage=$fpm_usage --footprint=$fpm_footprint --phpversion=$phpversion
+# fi
+
+#=================================================
+# CREATE SYSTEM SERVICE
+#=================================================
+ynh_add_systemd_config --service="$app" --template="my-webapp-nodejs.service"
+
+#=================================================
+# GENERIC FINALIZATION
+#=================================================
+# INTEGRATE SERVICE IN YUNOHOST
+#=================================================
+ynh_script_progression --message="Integrating service in YunoHost..." --weight=1
+
+yunohost service add "$app" --description="$app service"
+
+#=================================================
+# START SYSTEMD SERVICE
+#=================================================
+ynh_script_progression --message="Starting a systemd service..." --weight=2
+
+ynh_systemd_action --service_name=${app} --action="start" --log_path=systemd --line_match="Listening on"
+
+#=================================================
+# RELOAD NGINX
+#=================================================
+ynh_script_progression --message="Reloading NGINX web server..." --weight=1
+
+ynh_systemd_action --service_name=nginx --action=reload
+
+#=================================================
+# END OF SCRIPT
+#=================================================
 
 #=================================================
 # END OF SCRIPT
