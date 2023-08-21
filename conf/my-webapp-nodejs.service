@@ -7,7 +7,7 @@ Type=simple
 User=__APP__
 WorkingDirectory=__FINALPATH__
 
-ExecStart="__YNH_NPM__ npm ci && __YNH_NPM__ start"
+ExecStart="bash -c \"__YNH_NPM__ ci && __YNH_NPM__ start\""
 ExecReload=/bin/kill -SIGUSR1 $MAINPID
 TimeoutSec=15
 Restart=always
