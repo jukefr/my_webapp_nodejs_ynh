@@ -177,6 +177,9 @@ ynh_systemd_action --service_name=nginx --action=reload
 # END OF SCRIPT
 #=================================================
 
+mkdir /var/www/$app/.npm
+chown -R my_webapp_node:my_webapp_node /var/www/$app/.npm
+
 #=================================================
 # END OF SCRIPT
 #=================================================
