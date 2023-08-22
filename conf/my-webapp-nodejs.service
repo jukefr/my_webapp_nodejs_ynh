@@ -7,7 +7,7 @@ Type=simple
 User=__APP__
 WorkingDirectory=__FINALPATH__
 
-ExecStartPre=__YNH_NPM__ ci 
+ExecStartPre=__YNH_NPM__ install --legacy-peer-deps
 ExecStart=__YNH_NPM__ start
 ExecReload=/bin/kill -SIGUSR1 $MAINPID
 TimeoutSec=15
