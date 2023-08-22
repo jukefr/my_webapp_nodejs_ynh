@@ -11,6 +11,7 @@ ExecStartPre=__YNH_NPM__ install --legacy-peer-deps
 ExecStart=__YNH_NPM__ start
 ExecReload=/bin/kill -SIGUSR1 $MAINPID
 TimeoutSec=15
+TimeoutStartSec=infinity
 Restart=always
 StandardError=syslog
 
